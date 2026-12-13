@@ -30,12 +30,12 @@ function validateCreateMemoRequest(body: any): CreateMemoRequest | null {
         return null;
     }
 
-    if (!body.content || typeof body.content !== 'string' || body.content.trim().length === 0) {
+    if ((body.content !== undefined && typeof body.content !== 'string') || (!body.content?.trim() && !(Array.isArray(body.images) && body.images.length && body.images.every((src:unknown)=>typeof src==='string' && src.trim())))) {
         return null;
     }
 
     return {
-        content: body.content.trim(),
+        content: body.content?.trim() ?? '',
         images: Array.isArray(body.images) ? body.images : [],
         link: body.link || undefined,
         tags: Array.isArray(body.tags) ? body.tags : [],
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
         const validatedData = validateCreateMemoRequest(body);
         if (!validatedData) {
             return NextResponse.json(
-                createApiResponse(false, null, undefined, '请求参数无效，content字段必填'),
+                createApiResponse(false, null, undefined, '请提供文字或图片'),
                 { status: 400 }
             );
         }

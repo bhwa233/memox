@@ -6,15 +6,13 @@ import {
   type UIMessage,
 } from 'ai';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import { client } from '../../../../src/db';
-import { generateEmbedding } from '../../../../src/services/embeddingService';
+import { memorySearch } from '@/lib/memorySearch';
+import type { Scope } from '@/lib/memory';
 
 export const maxDuration = 60;
 
 // 每轮 RAG 检索的候选笔记数量
 const TOP_K = 15;
-// 向量距离阈值（余弦距离，越小越相关）
-const DISTANCE_THRESHOLD = 0.8;
 
 // StepFun（OpenAI 兼容）供应商
 const provider = createOpenAICompatible({
@@ -44,52 +42,11 @@ function getMessageText(message: UIMessage | undefined): string {
     .trim();
 }
 
-// 基于查询向量检索相关笔记
-async function retrieveRelevantMemos(query: string): Promise<ChatSource[]> {
+async function retrieveRelevantMemos(query: string, scope: Scope): Promise<ChatSource[]> {
   if (!query) return [];
-
-  try {
-    const embedding = await generateEmbedding(query);
-    const vectorString = JSON.stringify(embedding);
-
-    const sql = `
-      SELECT id, content, created_at,
-        vector_distance_cos(embedding, vector32(?)) as distance
-      FROM memos
-      WHERE deleted_at IS NULL
-        AND embedding IS NOT NULL
-        AND vector_distance_cos(embedding, vector32(?)) < ?
-      ORDER BY distance ASC
-      LIMIT ?
-    `;
-
-    const result = await client.execute({
-      sql,
-      args: [vectorString, vectorString, DISTANCE_THRESHOLD, TOP_K],
-    });
-
-    return result.rows.map((row) => {
-      const content = String(row[1] ?? '');
-      const createdAt = row[2] ? String(row[2]) : null;
-      return {
-        id: String(row[0]),
-        content,
-        preview: content.length > 150 ? content.slice(0, 150) + '...' : content,
-        createdAt,
-        displayDate: createdAt
-          ? new Date(createdAt).toLocaleDateString('zh-CN', {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-            })
-          : '未知日期',
-        distance: Number(row[3]),
-      };
-    });
-  } catch (error) {
-    console.error('[chat] 向量检索失败:', error);
-    return [];
-  }
+  const rows = await memorySearch(query, scope, undefined, TOP_K);
+  return rows.map(row => ({ ...row, preview: row.content,
+    displayDate: new Date(row.createdAt).toLocaleDateString('zh-CN') }));
 }
 
 function buildSystemPrompt(sources: ChatSource[]): string {
@@ -135,9 +92,11 @@ export async function POST(req: Request) {
       .find((m) => m.role === 'user');
     const query = getMessageText(lastUserMessage);
 
-    const sources = await retrieveRelevantMemos(query);
-    const system = buildSystemPrompt(sources);
-    const modelMessages = await convertToModelMessages(messages);
+    const scope: Scope = body.scope ?? {tags: []};
+    const scoped = Boolean(scope.tags.length || scope.text || scope.start || scope.images !== undefined);
+    const sources = await retrieveRelevantMemos(query, scope);
+    const system = scoped ? `仅根据以下筛选范围内的笔记回答，注明来源编号。没有证据就说明未找到，不推测。\n${sources.map((s,i) => `[${i+1}] ${s.displayDate} ${s.content}`).join('\n')}` : buildSystemPrompt(sources);
+    const modelMessages = await convertToModelMessages(scoped ? messages.slice(-1) : messages);
 
     const stream = createUIMessageStream({
       execute: ({ writer }) => {

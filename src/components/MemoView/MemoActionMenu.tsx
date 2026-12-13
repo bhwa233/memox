@@ -16,6 +16,7 @@ import { deleteMemo, regenerateMemeTags } from '../../api/dbActions';
 import { Note } from '@/api/type';
 import { RelatedMemosDialog } from '../RelatedMemosDialog';
 import { useState } from 'react';
+import { openMemory } from '@/store/memory';
 
 interface Props {
   memoId: string;
@@ -91,28 +92,7 @@ const MemoActionMenu = ({ memoId, originalMemo, onEdit, parsedContent }: Props) 
     setRelatedMemosOpen(true);
   };
 
-  const handleRelatedMemoClick = (relatedMemoId: string) => {
-    // Scroll to the related memo in the current page
-    const memoElement = document.getElementById(`memo-${relatedMemoId}`);
-    if (memoElement) {
-      memoElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center'
-      });
-      // Add a temporary highlight effect
-      memoElement.classList.add('ring-2', 'ring-primary', 'ring-opacity-50');
-      setTimeout(() => {
-        memoElement.classList.remove('ring-2', 'ring-primary', 'ring-opacity-50');
-      }, 2000);
-    } else {
-      // If memo is not found on current page, show a message
-      toast({
-        title: "笔记不在当前页面",
-        description: "该相关笔记可能在其他页面，请尝试搜索该笔记",
-        duration: 3000
-      });
-    }
-  };
+  const handleRelatedMemoClick = openMemory;
 
   return (
     <>
@@ -123,6 +103,7 @@ const MemoActionMenu = ({ memoId, originalMemo, onEdit, parsedContent }: Props) 
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
+          <DropdownMenuItem onClick={() => openMemory(memoId)}>查看原文</DropdownMenuItem>
           <DropdownMenuItem onClick={onEdit}>
             <Icon.Edit2 className="mr-2" size={16} />
             编辑

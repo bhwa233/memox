@@ -75,7 +75,7 @@ const ActivityCalendar: React.FC = () => {
         className="px-1 py-2 "
         mode="single"
         selected={timeFilter}
-        onSelect={setTimeFilter}
+        onSelect={date => setTimeFilter(date)}
         classNames={{
           day_today: '',
         }}

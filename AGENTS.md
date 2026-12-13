@@ -1,3 +1,7 @@
+# 功能取舍原则
+
+判断一个新功能是否值得加入 MemoX，先问：**它是在帮助用户利用已经记录的内容，还是在给用户增加维护知识库的工作？** 如果主要是后者，就不做。
+
 # Repository checks
 
 - Reuse existing UI in `src/components/ui`, stores in `src/store`, and installed

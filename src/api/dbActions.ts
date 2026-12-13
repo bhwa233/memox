@@ -390,17 +390,10 @@ export const createNewMemo = async (
       };
     });
 
-    // 异步生成AI标签和embedding，不阻塞响应
-    console.log(
-      `[Server Action] 为新创建的 memo ${memo.id} 启动后台AI标签生成`,
-    );
-    after(() => regenerateMemeTags(memo.id));
-
-    // 异步生成embedding，不阻塞响应
-    console.log(
-      `[Server Action] 为新创建的 memo ${memo.id} 启动后台embedding生成`,
-    );
-    after(() => generateMemoEmbedding(memo.id, memo.content));
+    if (memo.content.trim()) {
+      if (!tagNames.length) after(() => regenerateMemeTags(memo.id));
+      after(() => generateMemoEmbedding(memo.id, memo.content));
+    }
 
     console.log(
       `[Server Action] 为新创建的 memo ${memo.id} 启动统计缓存增量更新`,
@@ -529,6 +522,7 @@ export const updateMemoAction = async (id: string, newMemo: NewMemo) => {
         .set({
           content,
           images: JSON.stringify(images || []),
+          embedding: existingMemo.content !== content ? null : undefined,
           updatedAt: new Date().toISOString(),
         })
         .where(eq(schema.memos.id, id));
@@ -554,11 +548,10 @@ export const updateMemoAction = async (id: string, newMemo: NewMemo) => {
       return { id, previousContent: existingMemo.content };
     });
 
-    // 异步处理标签生成和更新 - 不阻塞主响应
-    after(() => regenerateMemeTags(id));
-
-    // 异步生成新的embedding - 不阻塞主响应
-    after(() => generateMemoEmbedding(id, content));
+    if (content.trim() && updatedMemo.previousContent !== content) {
+      after(() => regenerateMemeTags(id));
+      after(() => generateMemoEmbedding(id, content));
+    }
 
     after(() =>
       updateStatisticsCacheForContentChange(
@@ -597,6 +590,10 @@ function buildWhereClause(filter: Filter) {
       return;
     }
     if (condition.field_name === 'created_time') {
+      if (condition.value.length === 2) {
+        whereConditions.push(gte(schema.memos.createdAt, condition.value[0]), lt(schema.memos.createdAt, condition.value[1]));
+        return;
+      }
       const date = new Date(condition.value[0]);
       const startOfDay = new Date(date.setHours(0, 0, 0, 0));
       const endOfDay = new Date(date.setHours(23, 59, 59, 999));
@@ -1131,19 +1128,12 @@ export const regenerateMemeTags = async (memoId: string) => {
     }
 
     const updatedTags = await client.transaction(async (tx) => {
-      // 仅在成功生成标签后替换已有标签，避免空结果清空用户数据。
-      await tx
-        .delete(schema.memoTags)
-        .where(eq(schema.memoTags.memoId, memoId));
-
+      // Existing associations have no origin field; preserve manually assigned tags.
+      const existing = await tx.select({id:schema.memoTags.tagId}).from(schema.memoTags).where(eq(schema.memoTags.memoId,memoId));
       const tags = await resolveTagsForNames(tx, generated.tags);
-      await tx.insert(schema.memoTags).values(
-        tags.map((tag) => ({
-          memoId: memoId,
-          tagId: tag.id,
-        })),
-      );
-      return tags;
+      const additions = tags.filter(tag => !existing.some(row=>row.id===tag.id));
+      if (additions.length) await tx.insert(schema.memoTags).values(additions.map(tag=>({memoId,tagId:tag.id})));
+      return tx.select().from(schema.tags).where(inArray(schema.tags.id,[...existing,...additions].map(t=>t.id)));
     });
 
     console.log(`Tags updated for memo: ${memoId}`, generated.tags);
@@ -1272,7 +1262,7 @@ export const generateMemoEmbedding = async (
     await client
       .update(schema.memos)
       .set({ embedding: embedding })
-      .where(eq(schema.memos.id, memoId));
+      .where(and(eq(schema.memos.id, memoId), eq(schema.memos.content, content), isNull(schema.memos.deletedAt)));
 
     console.log(`[Embedding] Memo ${memoId} 的embedding生成并保存成功`);
   } catch (error) {

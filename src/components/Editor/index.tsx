@@ -155,7 +155,7 @@ const Editor = ({
   };
 
   const onSave = async () => {
-    if (!content.trim()) {
+    if ((!content.trim() && !files?.length) || files?.some(file => file.source.startsWith('blob:'))) {
       return;
     }
 
@@ -350,7 +350,7 @@ const Editor = ({
                       focusEditorAtEnd();
                     }
                   }}
-                  disabled={isLoading || (!content && !files?.length && !link)}
+                  disabled={isLoading || (!content.trim() && !files?.length) || files?.some(file => file.source.startsWith('blob:'))}
                 >
                   <Icon.Trash2 size={18} />
                 </Button>

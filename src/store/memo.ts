@@ -57,7 +57,7 @@ const isMatchingCurrentFilter = (memo: Note, filterState: any): boolean => {
   if (filterState.timeFilter) {
     const memoDate = format(new Date(memo.createdAt), 'yyyy-MM-dd');
     const filterDate = format(filterState.timeFilter, 'yyyy-MM-dd');
-    if (memoDate !== filterDate) {
+    if (memoDate < filterDate || memoDate > (filterState.through || filterDate)) {
       return false;
     }
   }

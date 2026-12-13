@@ -30,7 +30,7 @@ const LeftSide: React.FC<LeftSideProps> = ({
     >
       <div className="flex flex-col gap-3">
         <Setting />
-        {/* AI洞察按钮 */}
+        {/* AI 周期报告按钮 */}
         <button
           onClick={onInsightClick}
           disabled={isInsightLoading}
@@ -44,7 +44,7 @@ const LeftSide: React.FC<LeftSideProps> = ({
             group/insight
             disabled:opacity-50 disabled:cursor-not-allowed
           "
-          title="AI洞察分析"
+          title="AI 周期报告"
         >
           {/* 状态指示器 */}
           {hasInsights && !isInsightLoading && (
@@ -72,7 +72,7 @@ const LeftSide: React.FC<LeftSideProps> = ({
                 />
               </svg>
               <span className="text-xs text-muted-foreground group-hover/insight:text-primary transition-colors">
-                AI洞察
+                AI 周期报告
               </span>
             </>
           )}

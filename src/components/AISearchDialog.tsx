@@ -49,6 +49,7 @@ interface ChatSource {
     displayDate: string;
 }
 
+import { openMemory, useScope } from '@/store/memory';
 const STORAGE_KEY = 'memox-chat-messages';
 
 function loadMessages(): UIMessage[] {
@@ -82,10 +83,11 @@ export function AISearchDialog({ open, onOpenChange }: AISearchDialogProps) {
 
     const isBusy = status === 'submitted' || status === 'streaming';
 
+    const scope = useScope();
     const handleSubmit = (message: PromptInputMessage) => {
         const text = message.text?.trim();
         if (!text || isBusy) return;
-        sendMessage({ text });
+        sendMessage({ text }, {body: {scope}});
     };
 
     const handleClear = () => {
@@ -105,7 +107,7 @@ export function AISearchDialog({ open, onOpenChange }: AISearchDialogProps) {
                         <div>
                             <DialogTitle>AI 对话</DialogTitle>
                             <DialogDescription>
-                                和你的笔记对话，它会带着你记过的内容一起回答。
+                                范围：{[...scope.tags,scope.text,scope.start && new Date(scope.start).toLocaleDateString(),scope.end && `至 ${new Date(Date.parse(scope.end)-1).toLocaleDateString()}`,scope.images === undefined ? '' : scope.images ? '有图' : '无图'].filter(Boolean).join(' · ') || '全部笔记'}
                             </DialogDescription>
                         </div>
                         {messages.length > 0 && (
@@ -172,15 +174,15 @@ export function AISearchDialog({ open, onOpenChange }: AISearchDialogProps) {
                                             <SourcesTrigger count={sources.length} />
                                             <SourcesContent>
                                                 {sources.map((s, i) => (
-                                                    <div
+                                                    <button type="button" onClick={() => openMemory(s.id)}
                                                         key={s.id}
-                                                        className="rounded-md border bg-muted/30 p-2 text-xs text-muted-foreground"
+                                                        className="block w-full text-left rounded-md border bg-muted/30 p-2 text-xs text-muted-foreground hover:bg-muted"
                                                     >
                                                         <div className="mb-1 text-foreground/80">
                                                             📝 笔记 {i + 1} · {s.displayDate}
                                                         </div>
                                                         <div className="line-clamp-3">{s.preview}</div>
-                                                    </div>
+                                                    </button>
                                                 ))}
                                             </SourcesContent>
                                         </Sources>

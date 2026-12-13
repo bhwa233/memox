@@ -6,6 +6,7 @@ import Main from './Main';
 import NewMemoEditor from './NewMemoEditor';
 import LeftSide from '@/components/LeftSide';
 import MemoFilter from '@/components/MemoFilter';
+import { MemoryTools, MemoryDetail } from '@/components/MemoryTools';
 import MobileHeader from '../src/components/MobileHeader';
 import Tools from '@/components/Tools';
 import OfflineMemoSync from '@/components/OfflineMemoSync';
@@ -61,13 +62,6 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
         setSearchDialogOpen(true);
     };
 
-    const handleInsightLoadingChange = (loading: boolean) => {
-        setIsInsightLoading(loading);
-    };
-
-    const handleInsightGenerated = (hasData: boolean) => {
-        setHasInsights(hasData);
-    };
 
     return (
         <div className="flex flex-col md:flex-row max-w-[100vw] min-h-screen">
@@ -90,6 +84,7 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
                         <div className="mb-2" id='edit'>
                             <NewMemoEditor />
                         </div>
+                        <MemoryTools ask={handleSearchClick} />
                         <MemoFilter />
                         <section className="overflow-y-auto overflow-x-hidden flex-grow">
                             <Main />
@@ -101,16 +96,17 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
             <AIInsightDialog
                 open={insightDialogOpen}
                 onOpenChange={setInsightDialogOpen}
-                onLoadingChange={handleInsightLoadingChange}
-                onInsightGenerated={handleInsightGenerated}
+                onLoadingChange={setIsInsightLoading}
+                onInsightGenerated={setHasInsights}
             />
             <AISearchDialog
                 open={searchDialogOpen}
                 onOpenChange={setSearchDialogOpen}
             />
             <RandomWalkDialog />
+            <MemoryDetail />
 
-            {/* 更新的侧边栏 - 移除AI洞察按钮 */}
+            {/* 更新的侧边栏 - 移除AI 周期报告按钮 */}
             <div className="hidden md:flex h-screen overflow-hidden group flex-col justify-start items-start transition-all px-4 py-4 w-60 fixed right-0 top-0">
                 <Tools />
             </div>

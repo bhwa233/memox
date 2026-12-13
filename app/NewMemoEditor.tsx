@@ -4,6 +4,8 @@ import Editor from '@/components/Editor';
 import { useRequest, useSessionStorageState } from 'ahooks';
 import { createNewMemo } from '../src/api/dbActions';
 import { submitNewTextOrLinkMemo } from '@/lib/offlineMemoQueue';
+import { useMemory } from '@/store/memory';
+import { findMemories } from '@/api/memoryActions';
 import type { NewMemo } from '@/api/type';
 import useMemoStore from '../src/store/memo';
 import useCountStore from '../src/store/count';
@@ -65,6 +67,12 @@ const NewMemoEditor: React.FC = () => {
       }
 
       startConfettiAnimation();
+      useMemory.setState({hint:{id:newMemo.id,count:0}});
+      if (newMemo.content.trim()) {
+        findMemories(newMemo.content, {tags:[]}, newMemo.id).then(rows => {
+          if (useMemory.getState().hint?.id === newMemo.id) useMemory.setState({hint:{id:newMemo.id,count:rows.length}});
+        }).catch(() => toast({title:'笔记已保存，相关记忆查询失败'}));
+      }
       // 延迟3秒后更新memo以获取新生成的标签
       setTimeout(async () => {
         try {

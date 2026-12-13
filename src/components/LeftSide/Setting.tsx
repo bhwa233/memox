@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { Settings, Trash2 } from 'lucide-react';
+import Backup from './Backup';
 import { Button } from "@/components/ui/button"
 import {
     Dialog,
@@ -254,6 +255,7 @@ export function Setting() {
                                 数据导入
                             </span>
                         </Label>
+                        <Backup />
 
                         <div className="space-y-2">
                             <Label className="flex flex-col space-y-1">

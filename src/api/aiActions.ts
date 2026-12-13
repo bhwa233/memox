@@ -60,13 +60,18 @@ export const generateTags = async (content: string): Promise<TagGenerationResult
             return { ok: false, error: 'AI 返回的标签格式无效，请稍后重试' };
         }
 
-        return {
-            ok: true,
-            tags: result.tags
-                .filter((tag): tag is string => typeof tag === 'string')
-                .map((tag) => tag.trim())
-                .filter(Boolean),
-        };
+        const known = new Map(tags.map(tag => [tag.name.normalize('NFKC').toLowerCase(),tag.name]));
+        const explicit = Array.from(content.matchAll(/(?:^|\s)#([^\s#，。！？,!?]+)/gu), match => match[1]);
+        const selected = explicit.length ? explicit : result.tags;
+        const names = new Set<string>();
+        for (const value of selected) {
+            if (typeof value !== 'string') continue;
+            const name = value.trim().replace(/^#+/, '');
+            const existing = known.get(name.normalize('NFKC').toLowerCase());
+            if (existing) names.add(existing);
+            else if (name && explicit.length) names.add(name);
+        }
+        return {ok:true, tags:[...names]};
     } catch (error) {   
         console.error('生成标签时出错:', error);
         return { ok: false, error: 'AI 标签生成失败，请稍后重试' };

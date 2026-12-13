@@ -77,7 +77,7 @@ const MobileHeader = (props: Props) => {
                   ) : (
                     <Brain className="w-3 h-3" />
                   )}
-                  <span className="text-sm">AI洞察</span>
+                  <span className="text-sm">AI 周期报告</span>
                   {hasInsights && !isInsightLoading && (
                     <div className="w-1.5 h-1.5 bg-green-500 rounded-full ml-auto" />
                   )}

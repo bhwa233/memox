@@ -18,12 +18,13 @@ export enum Desc {
 interface MemoStore {
   tagFilter: string[];
   timeFilter?: Date;
+  through?: string;
   textFilter?: string;
   // 筛选是否有图片
   imageFilter: ImageFilter;
   setHasImageFilter: (imageFilter: ImageFilter) => void;
   setTextFilter: (text?: string) => void;
-  setTimeFilter: (time?: Date) => void;
+  setTimeFilter: (time?: Date, through?: string) => void;
   setFilter: (tags: string[]) => void;
   removeTagFilter: (tag: string) => void;
   clearFilter: () => void;
@@ -55,8 +56,8 @@ const useFilterStore = create(
         setTextFilter: (text) => {
           set({ textFilter: text });
         },
-        setTimeFilter: (time) => {
-          set({ timeFilter: time });
+        setTimeFilter: (time, through) => {
+          set({ timeFilter: time, through });
         },
         removeTagFilter: (tag) => {
           set({
@@ -68,6 +69,7 @@ const useFilterStore = create(
           set({
             tagFilter: [],
             timeFilter: undefined,
+            through: undefined,
             textFilter: undefined,
             imageFilter: ImageFilter.NO_FilTER,
             desc: Desc.DESC,
@@ -79,7 +81,7 @@ const useFilterStore = create(
           if (!state?.timeFilter) {
             return '';
           }
-          return format(state.timeFilter, 'yyyy-MM-dd');
+          return format(new Date(state.timeFilter), 'yyyy-MM-dd') + (state.through ? ` 至 ${state.through}` : '');
         },
         hasFilter: (state) => {
           return !!(
@@ -112,7 +114,7 @@ const useFilterStore = create(
             state.timeFilter && {
               "field_name": "created_time",
               "operator": "is",
-              "value": [state.timeFilter]
+              "value": dayBounds(state.timeFilter, state.through)
             }
           ].filter(Boolean) as Filter['conditions'];
           return conditions?.length ?? 0 > 0 ? {
@@ -130,3 +132,11 @@ const useFilterStore = create(
 );
 
 export default useFilterStore;
+
+export function dayBounds(time: Date, through?: string) {
+  const start = new Date(time);
+  start.setHours(0,0,0,0);
+  const end = through ? new Date(`${through}T00:00:00`) : new Date(start);
+  end.setDate(end.getDate()+1);
+  return [start.toISOString(), end.toISOString()];
+}

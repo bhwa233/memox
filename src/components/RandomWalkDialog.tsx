@@ -1,4 +1,5 @@
 'use client';
+import { openMemory } from '@/store/memory';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -428,6 +429,7 @@ export function RandomWalkDialog() {
                         {/* 正文（首页同款解析，隐藏行内 #标签） */}
                         <div className="flex-1 overflow-hidden">
                           <MemoContent content={node.content || '内容为空'} />
+                          <button className="text-xs underline" onClick={e => { e.stopPropagation(); openMemory(node.id); }}>查看原文</button>
                         </div>
 
                         {/* 底行：标签 + 时间，首页同款 */}
