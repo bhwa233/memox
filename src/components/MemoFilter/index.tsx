@@ -1,19 +1,22 @@
 'use client';
 import classNames from 'classnames';
+import { MessageSquareText } from 'lucide-react';
 import Icon from '../Icon';
 import useFilterStore, { ImageFilter } from '@/store/filter';
 import { useDebounceFn, useUpdateEffect } from 'ahooks';
 import useMemoStore from '@/store/memo';
 import { Button } from '../ui/button';
 import { FilterDropMenu } from './FilterDropMenu';
+import { DateRangePopover } from './DateRangePopover';
 import FilterTag from './FilterTag';
 import { SortMenu } from './SortMenu';
 
 interface Props {
   className?: string;
+  onAskFiltered?: () => void;
 }
 
-const MemoFilter = (props: Props) => {
+const MemoFilter = ({ className, onAskFiltered }: Props) => {
   const {
     tagFilter,
     timeFilterText,
@@ -37,16 +40,17 @@ const MemoFilter = (props: Props) => {
   return (
     <div
       className={classNames(
-        `mb-2 w-full flex flex-row   flex-wrap gap-2 text-sm leading-7 dark:text-gray-400`,
-        props.className,
+        `mb-2 w-full flex flex-row flex-wrap items-center gap-2 text-sm leading-7 dark:text-gray-400`,
+        className,
       )}
     >
       <SortMenu />
       <FilterDropMenu />
+      <DateRangePopover />
       {
-        hasFilter && (<div className="flex justify-start items-center px-2 mr-2   text-gray-400">
-          <Icon.Filter className="w-4 h-auto mr-1" />
-          <div className='h-auto align-middle'>已有筛选</div>
+        hasFilter && (<div className="flex justify-start items-center px-1 text-xs text-muted-foreground">
+          <Icon.Filter className="w-3.5 h-3.5 mr-1" />
+          <span>已筛选</span>
         </div>
         )
       }
@@ -74,10 +78,27 @@ const MemoFilter = (props: Props) => {
           标签 : {item}
         </FilterTag>
       ))}
-      <div className="ml-auto">
-        <Button variant="outline" size="sm" className='px-6 mr-2 '
+      <div className="ml-auto flex items-center gap-1.5">
+        {hasFilter && onAskFiltered && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="gap-1.5 px-3"
+            onClick={onAskFiltered}
+          >
+            <MessageSquareText className="h-3.5 w-3.5" />
+            问这些笔记
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          size="sm"
+          className="px-4"
           disabled={!hasFilter}
-          onClick={clearFilter}>重置</Button>
+          onClick={clearFilter}
+        >
+          重置
+        </Button>
       </div>
     </div>
   );

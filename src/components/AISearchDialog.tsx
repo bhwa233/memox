@@ -6,11 +6,14 @@ import { DefaultChatTransport, type UIMessage } from 'ai';
 import { Streamdown } from 'streamdown';
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogHeader,
     DialogTitle,
     DialogDescription,
 } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Conversation,
     ConversationContent,
@@ -36,7 +39,7 @@ import {
     PromptInputSubmit,
     type PromptInputMessage,
 } from '@/components/ai-elements/prompt-input';
-import { Bot } from 'lucide-react';
+import { Bot, MessageSquareText, Trash2, X } from 'lucide-react';
 
 interface AISearchDialogProps {
     open: boolean;
@@ -49,7 +52,7 @@ interface ChatSource {
     displayDate: string;
 }
 
-import { openMemory, useScope } from '@/store/memory';
+import { getScopeChips, openMemory, useScope } from '@/store/memory';
 const STORAGE_KEY = 'memox-chat-messages';
 
 function loadMessages(): UIMessage[] {
@@ -84,6 +87,7 @@ export function AISearchDialog({ open, onOpenChange }: AISearchDialogProps) {
     const isBusy = status === 'submitted' || status === 'streaming';
 
     const scope = useScope();
+    const scopeChips = getScopeChips(scope);
     const handleSubmit = (message: PromptInputMessage) => {
         const text = message.text?.trim();
         if (!text || isBusy) return;
@@ -101,24 +105,62 @@ export function AISearchDialog({ open, onOpenChange }: AISearchDialogProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0 gap-0">
-                <DialogHeader className="px-6 pt-6 pb-2">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <DialogTitle>AI 对话</DialogTitle>
-                            <DialogDescription>
-                                范围：{[...scope.tags,scope.text,scope.start && new Date(scope.start).toLocaleDateString(),scope.end && `至 ${new Date(Date.parse(scope.end)-1).toLocaleDateString()}`,scope.images === undefined ? '' : scope.images ? '有图' : '无图'].filter(Boolean).join(' · ') || '全部笔记'}
-                            </DialogDescription>
+            <DialogContent className="max-w-4xl w-[94vw] h-[88dvh] flex flex-col p-0 gap-0 overflow-hidden">
+                <DialogHeader className="border-b px-5 py-3.5 text-left space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                        <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+                            <MessageSquareText className="h-4 w-4 text-primary" />
+                            AI 对话
+                        </DialogTitle>
+                        <div className="flex items-center gap-1">
+                            {messages.length > 0 && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleClear}
+                                    className="h-8 gap-1 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    清空对话
+                                </Button>
+                            )}
+                            <DialogClose asChild>
+                                <Button
+                                    type="button"
+                                    size="icon"
+                                    variant="ghost"
+                                    className="-mr-1 h-8 w-8 text-muted-foreground"
+                                    aria-label="关闭"
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </DialogClose>
                         </div>
-                        {messages.length > 0 && (
-                            <button
-                                onClick={handleClear}
-                                className="text-xs text-muted-foreground hover:text-foreground transition-colors mr-6"
-                            >
-                                清空对话
-                            </button>
-                        )}
                     </div>
+                    <DialogDescription asChild>
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                            <span>上下文范围：</span>
+                            {scopeChips.length > 0 ? (
+                                scopeChips.map((chip) => (
+                                    <Badge
+                                        key={chip.key}
+                                        variant="secondary"
+                                        className="px-2 py-0 text-[11px] font-normal"
+                                    >
+                                        {chip.label}
+                                    </Badge>
+                                ))
+                            ) : (
+                                <Badge
+                                    variant="outline"
+                                    className="px-2 py-0 text-[11px] font-normal text-muted-foreground"
+                                >
+                                    全部笔记
+                                </Badge>
+                            )}
+                        </div>
+                    </DialogDescription>
                 </DialogHeader>
 
                 <Conversation className="flex-1 min-h-0">

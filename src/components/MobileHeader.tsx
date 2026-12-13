@@ -7,10 +7,20 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { Button } from './ui/button';
-import { Brain, Search, Loader2, Footprints } from 'lucide-react';
+import {
+  CalendarRange,
+  Compass,
+  Footprints,
+  History,
+  Loader2,
+  MessageSquareText,
+  Search,
+} from 'lucide-react';
 import useWalkStore from '@/store/walk';
 
 interface Props {
@@ -20,6 +30,8 @@ interface Props {
   isInsightLoading?: boolean;
   hasInsights?: boolean;
   onSearchClick?: () => void;
+  onReviewClick?: () => void;
+  onSemanticSearchClick?: () => void;
 }
 
 const MobileHeader = (props: Props) => {
@@ -28,7 +40,9 @@ const MobileHeader = (props: Props) => {
     onInsightClick,
     isInsightLoading = false,
     hasInsights = false,
-    onSearchClick
+    onSearchClick,
+    onReviewClick,
+    onSemanticSearchClick,
   } = props;
 
   const startWalk = useWalkStore((s) => s.startWalk);
@@ -37,35 +51,74 @@ const MobileHeader = (props: Props) => {
   return (
     <div
       className={classNames(
-        'sticky top-0 px-4 py-2  bg-opacity-80 backdrop-blur-lg flex md:hidden flex-row justify-between items-center w-full h-auto flex-nowrap shrink-0 z-1000 ',
+        'sticky top-0 px-4 py-2 bg-opacity-80 backdrop-blur-lg flex md:hidden flex-row justify-between items-center w-full h-auto flex-nowrap shrink-0 z-1000',
         className,
       )}
     >
       <div className="flex flex-row justify-start items-center mr-2 shrink-0 overflow-hidden">
         <NavigationDrawer />
       </div>
-      <div className="flex flex-row justify-end items-center gap-1">
-        {/* AI功能下拉菜单 */}
-        {(onInsightClick || onSearchClick) && (
+      <div className="flex flex-row justify-end items-center gap-1.5">
+        {/* 记忆与 AI 探索菜单 */}
+        {(onInsightClick || onSearchClick || onReviewClick || onSemanticSearchClick) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                variant="outline" size="icon"
-                title="AI功能"
+                variant="outline"
+                size="icon"
+                className="relative"
+                title="记忆与 AI 探索"
               >
-                {/* 状态指示器 */}
                 {hasInsights && !isInsightLoading && (
-                  <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full border border-background" />
+                  <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-500" />
                 )}
 
                 {isInsightLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Brain className="w-4 h-4" />
+                  <Compass className="h-4 w-4" />
                 )}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuContent align="end" className="w-44">
+              {(onReviewClick || onSemanticSearchClick) && (
+                <>
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    记忆检索
+                  </DropdownMenuLabel>
+                  {onReviewClick && (
+                    <DropdownMenuItem
+                      onClick={onReviewClick}
+                      className="flex items-center gap-2"
+                    >
+                      <History className="h-4 w-4 text-muted-foreground" />
+                      <span>今日回顾</span>
+                    </DropdownMenuItem>
+                  )}
+                  {onSemanticSearchClick && (
+                    <DropdownMenuItem
+                      onClick={onSemanticSearchClick}
+                      className="flex items-center gap-2"
+                    >
+                      <Search className="h-4 w-4 text-muted-foreground" />
+                      <span>语义搜索</span>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                </>
+              )}
+              <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                AI 探索
+              </DropdownMenuLabel>
+              {onSearchClick && (
+                <DropdownMenuItem
+                  onClick={onSearchClick}
+                  className="flex items-center gap-2"
+                >
+                  <MessageSquareText className="h-4 w-4 text-muted-foreground" />
+                  <span>AI 对话</span>
+                </DropdownMenuItem>
+              )}
               {onInsightClick && (
                 <DropdownMenuItem
                   onClick={onInsightClick}
@@ -73,31 +126,22 @@ const MobileHeader = (props: Props) => {
                   className="flex items-center gap-2"
                 >
                   {isInsightLoading ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   ) : (
-                    <Brain className="w-3 h-3" />
+                    <CalendarRange className="h-4 w-4 text-muted-foreground" />
                   )}
-                  <span className="text-sm">AI 周期报告</span>
+                  <span>{isInsightLoading ? '报告生成中' : 'AI 周期报告'}</span>
                   {hasInsights && !isInsightLoading && (
-                    <div className="w-1.5 h-1.5 bg-green-500 rounded-full ml-auto" />
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   )}
-                </DropdownMenuItem>
-              )}
-              {onSearchClick && (
-                <DropdownMenuItem
-                  onClick={onSearchClick}
-                  className="flex items-center gap-2"
-                >
-                  <Search className="w-3 h-3" />
-                  <span className="text-sm">AI搜索</span>
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
                 onClick={() => startWalk()}
                 className="flex items-center gap-2"
               >
-                <Footprints className="w-3 h-3" />
-                <span className="text-sm">漫游</span>
+                <Footprints className="h-4 w-4 text-muted-foreground" />
+                <span>漫游</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

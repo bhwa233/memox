@@ -252,10 +252,20 @@ export function Setting() {
                     <div className="space-y-4">
                         <Label className="flex flex-col space-y-1">
                             <span className="text-lg font-semibold">
-                                数据导入
+                                备份与恢复
                             </span>
                         </Label>
                         <Backup />
+                    </div>
+
+                    <Separator className="my-4" />
+
+                    <div className="space-y-4">
+                        <Label className="flex flex-col space-y-1">
+                            <span className="text-lg font-semibold">
+                                数据导入
+                            </span>
+                        </Label>
 
                         <div className="space-y-2">
                             <Label className="flex flex-col space-y-1">

@@ -103,7 +103,10 @@ const MemoActionMenu = ({ memoId, originalMemo, onEdit, parsedContent }: Props) 
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem onClick={() => openMemory(memoId)}>查看原文</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => openMemory(memoId)}>
+            <Icon.FileText className="mr-2" size={16} />
+            查看原文
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={onEdit}>
             <Icon.Edit2 className="mr-2" size={16} />
             编辑

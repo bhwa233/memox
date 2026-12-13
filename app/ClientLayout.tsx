@@ -6,7 +6,12 @@ import Main from './Main';
 import NewMemoEditor from './NewMemoEditor';
 import LeftSide from '@/components/LeftSide';
 import MemoFilter from '@/components/MemoFilter';
-import { MemoryTools, MemoryDetail } from '@/components/MemoryTools';
+import {
+    DailyReviewDialog,
+    MemoryDetail,
+    RelatedMemoryBanner,
+    SemanticSearchDialog,
+} from '@/components/MemoryTools';
 import MobileHeader from '../src/components/MobileHeader';
 import Tools from '@/components/Tools';
 import OfflineMemoSync from '@/components/OfflineMemoSync';
@@ -53,6 +58,8 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
     const [isInsightLoading, setIsInsightLoading] = useState(false);
     const [hasInsights, setHasInsights] = useState(false);
     const [searchDialogOpen, setSearchDialogOpen] = useState(false);
+    const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
+    const [semanticSearchOpen, setSemanticSearchOpen] = useState(false);
 
     const handleInsightClick = () => {
         setInsightDialogOpen(true);
@@ -62,6 +69,13 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
         setSearchDialogOpen(true);
     };
 
+    const handleReviewClick = () => {
+        setReviewDialogOpen(true);
+    };
+
+    const handleSemanticSearchClick = () => {
+        setSemanticSearchOpen(true);
+    };
 
     return (
         <div className="flex flex-col md:flex-row max-w-[100vw] min-h-screen">
@@ -71,12 +85,16 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
                 isInsightLoading={isInsightLoading}
                 hasInsights={hasInsights}
                 onSearchClick={handleSearchClick}
+                onReviewClick={handleReviewClick}
+                onSemanticSearchClick={handleSemanticSearchClick}
             />
             <LeftSide
                 onInsightClick={handleInsightClick}
                 isInsightLoading={isInsightLoading}
                 hasInsights={hasInsights}
                 onSearchClick={handleSearchClick}
+                onReviewClick={handleReviewClick}
+                onSemanticSearchClick={handleSemanticSearchClick}
             />
             <div className="flex-1 md:ml-40 md:pl-6 px-4 overflow-hidden">
                 <main className="flex flex-col h-full md:mr-60">
@@ -84,8 +102,8 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
                         <div className="mb-2" id='edit'>
                             <NewMemoEditor />
                         </div>
-                        <MemoryTools ask={handleSearchClick} />
-                        <MemoFilter />
+                        <RelatedMemoryBanner />
+                        <MemoFilter onAskFiltered={handleSearchClick} />
                         <section className="overflow-y-auto overflow-x-hidden flex-grow">
                             <Main />
                         </section>
@@ -102,6 +120,14 @@ export default function ClientLayout({ initial }: { initial: InitialData }) {
             <AISearchDialog
                 open={searchDialogOpen}
                 onOpenChange={setSearchDialogOpen}
+            />
+            <DailyReviewDialog
+                open={reviewDialogOpen}
+                onOpenChange={setReviewDialogOpen}
+            />
+            <SemanticSearchDialog
+                open={semanticSearchOpen}
+                onOpenChange={setSemanticSearchOpen}
             />
             <RandomWalkDialog />
             <MemoryDetail />

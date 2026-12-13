@@ -67,11 +67,17 @@ const NewMemoEditor: React.FC = () => {
       }
 
       startConfettiAnimation();
-      useMemory.setState({hint:{id:newMemo.id,count:0}});
+      useMemory.setState({ hint: { id: newMemo.id, count: 0, items: [] } });
       if (newMemo.content.trim()) {
-        findMemories(newMemo.content, {tags:[]}, newMemo.id).then(rows => {
-          if (useMemory.getState().hint?.id === newMemo.id) useMemory.setState({hint:{id:newMemo.id,count:rows.length}});
-        }).catch(() => toast({title:'笔记已保存，相关记忆查询失败'}));
+        findMemories(newMemo.content, { tags: [] }, newMemo.id)
+          .then((rows) => {
+            if (useMemory.getState().hint?.id === newMemo.id) {
+              useMemory.setState({
+                hint: { id: newMemo.id, count: rows.length, items: rows },
+              });
+            }
+          })
+          .catch(() => toast({ title: '笔记已保存，相关记忆查询失败' }));
       }
       // 延迟3秒后更新memo以获取新生成的标签
       setTimeout(async () => {
