@@ -132,7 +132,17 @@ const LeftSide: React.FC<LeftSideProps> = ({
         </button>
       </div>
 
-      <ModeToggle />
+      <div className="flex flex-col items-start gap-2">
+        <ModeToggle />
+        {process.env.NEXT_PUBLIC_RELEASE_VERSION && (
+          <span
+            className="whitespace-nowrap text-[11px] tabular-nums text-muted-foreground"
+            title={`发布时间：${process.env.NEXT_PUBLIC_RELEASE_TIME}（北京时间）`}
+          >
+            {process.env.NEXT_PUBLIC_RELEASE_VERSION}
+          </span>
+        )}
+      </div>
     </div>
   );
 };
