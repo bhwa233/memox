@@ -7,7 +7,7 @@ const config = {
   coverageProvider: 'v8',
   testEnvironment: 'jsdom',
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
-  modulePathIgnorePatterns: ['<rootDir>/.open-next/', '<rootDir>/.wrangler/'],
+  modulePathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/.open-next/', '<rootDir>/.wrangler/'],
 };
 
 export default createJestConfig(config);

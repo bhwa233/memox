@@ -2,13 +2,8 @@
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from './ui/card';
 import { zhCN } from 'date-fns/locale';
-import {
-  CustomComponents,
-  Day,
-  WeekNumber,
-  useDayPicker,
-} from 'react-day-picker';
-import { format, getUnixTime } from 'date-fns';
+import { Day, type CustomComponents } from 'react-day-picker';
+import { format } from 'date-fns';
 import useFilterStore from '@/store/filter';
 import useCountStore from '../store/count';
 
@@ -30,40 +25,18 @@ const ActivityCalendar: React.FC = () => {
     return `${colorMap[count] ?? 'bg-green-950'} text-white `;
   };
 
-  const Row: CustomComponents['Row'] = (props) => {
-    const { styles, classNames, showWeekNumber, components } = useDayPicker();
-    const DayComponent = components?.Day ?? Day;
-    const WeeknumberComponent = components?.WeekNumber ?? WeekNumber;
-    let weekNumberCell;
-    if (showWeekNumber) {
-      weekNumberCell = (
-        <td className={classNames.cell} style={styles.cell}>
-          <WeeknumberComponent number={props.weekNumber} dates={props.dates} />
-        </td>
-      );
-    }
+  const ActivityDay: CustomComponents['Day'] = props => {
+    const date = format(props.day.date, 'yyyy/MM/dd');
+    const count = dailyStats?.find(item => item.date === date)?.count ?? 0;
     return (
-      <tr className={classNames.row} style={styles.row}>
-        {weekNumberCell}
-        {props.dates.map((date) => {
-          const dateTime = format(date, 'yyyy/MM/dd');
-          const memosByDay = dailyStats?.find(item => item.date === dateTime);
-          const length = memosByDay?.count ?? 0;
-          return (
-            <td
-              className={`${classNames.cell} ${remarkedColor(length)}`}
-              style={styles.cell}
-              key={getUnixTime(date)}
-              role="presentation"
-              title={`${length}笔记于${dateTime}`}
-            >
-              <DayComponent displayMonth={props.displayMonth} date={date} />
-            </td>
-          );
-        })}
-      </tr>
+      <Day
+        {...props}
+        className={`${props.className} ${remarkedColor(count)}`}
+        title={`${count}笔记于${date}`}
+      />
     );
   };
+
   return (
     <Card className=" w-full ">
       <Calendar
@@ -77,10 +50,10 @@ const ActivityCalendar: React.FC = () => {
         selected={timeFilter}
         onSelect={date => setTimeFilter(date)}
         classNames={{
-          day_today: '',
+          today: '',
         }}
         components={{
-          Row,
+          Day: ActivityDay,
         }}
       />
     </Card>

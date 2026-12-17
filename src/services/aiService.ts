@@ -2,7 +2,7 @@ import OpenAI from 'openai';
 import { AIRequest, AIResponse, AIServiceError } from './types';
 
 // LLM 配置 - 从环境变量读取，便于切换服务商
-const openai = new OpenAI({
+const createClient = () => new OpenAI({
     baseURL: process.env.AI_BASE_URL || 'https://api.siliconflow.cn/v1',
     apiKey: process.env.AI_API_KEY || process.env.SILICONFLOW_API_KEY,
     // SDK 内置指数退避：自动重试 429/5xx/网络错误
@@ -23,7 +23,7 @@ export { AIServiceError };
  */
 export async function callAI(request: AIRequest): Promise<AIResponse> {
     try {
-        const response = await openai.chat.completions.create({
+        const response = await createClient().chat.completions.create({
             model: request.model || DEFAULT_AI_MODEL,
             messages: request.messages,
             temperature: request.temperature,

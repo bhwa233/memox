@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 
 // OpenAI配置 - 使用SiliconFlow API
-const openai = new OpenAI({
+const createClient = () => new OpenAI({
     baseURL: 'https://api.siliconflow.cn/v1',
     apiKey: process.env.SILICONFLOW_API_KEY,
     // SDK 内置指数退避：自动重试 429/5xx/网络错误
@@ -36,7 +36,7 @@ export async function generateEmbedding(text: string): Promise<number[]> {
     }
 
     try {
-        const response = await openai.embeddings.create({
+        const response = await createClient().embeddings.create({
             model: EMBEDDING_CONFIG.model,
             input: text.trim(),
         });

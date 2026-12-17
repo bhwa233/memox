@@ -24,7 +24,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Download } from 'lucide-react';
 import { createApi } from 'unsplash-js';
-import { Random } from 'unsplash-js/dist/methods/photos/types';
 import { getRandomImage } from "../../api/imageActions";
 
 const ShardCards = [

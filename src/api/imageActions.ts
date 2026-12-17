@@ -1,16 +1,13 @@
 'use server'
 import { createApi } from 'unsplash-js';
-import { Random } from 'unsplash-js/dist/methods/photos/types';
 
 export const getRandomImage = async () => {
     const unsplash = createApi({
         accessKey: process.env.UNSPLASH_ACCESS_CODE!,
     });
-    const res = await unsplash.photos.getRandom({
-        query: 'wallpapers',
-        orientation: 'landscape',
-    }).catch((e: any) => {
-        console.error(e);
+    const { data, error } = await unsplash.GET('/photos/random', {
+        params: { query: { query: 'wallpapers', orientation: 'landscape' } },
     });
-    return (res?.response as Random).urls?.regular;
+    if (error || !data) throw new Error('Unable to load Unsplash wallpaper');
+    return (Array.isArray(data) ? data[0] : data).urls.regular;
 };

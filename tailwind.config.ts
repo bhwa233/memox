@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config = {
-  darkMode: ['class'],
+  darkMode: 'class',
   content: [
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
@@ -10,7 +10,6 @@ const config = {
     // Streamdown 用 Tailwind 工具类渲染 markdown，需扫描其 dist 以免类被 purge
     './node_modules/streamdown/dist/*.js',
   ],
-  prefix: '',
   theme: {
     container: {
       center: true,
