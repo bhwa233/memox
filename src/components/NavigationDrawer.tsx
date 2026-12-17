@@ -6,7 +6,7 @@ import Tools from './Tools';
 const NavigationDrawer = () => {
   return (
     <Drawer direction="left">
-      <DrawerTrigger>
+      <DrawerTrigger asChild>
         <Button
           className="w-5 h-auto dark:text-gray-400"
           variant="ghost"
