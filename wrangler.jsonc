@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "memox",
+  // next-themes serializes its bootstrap function into HTML, outside the worker helper scope.
+  "keep_names": false,
   "main": ".open-next/worker.js",
   "workers_dev": true,
   "compatibility_date": "2026-08-25",
